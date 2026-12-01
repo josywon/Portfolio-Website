@@ -4,7 +4,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { projects, contact } from './projects.js';
 import { buildModel, loadGlb, createMaterials } from './models.js';
-import { makeEnvCanvas } from './sky.js';
 import { warm, leave, arrive } from './portal.js';
 
 const $ = (s) => document.querySelector(s);
@@ -34,7 +33,7 @@ const TINY = { 'Open Return Wind Tunnel': 'Open-Return', 'Modular Cart Mounted W
 // projects first (what a reviewer came for), About last
 const about = projects.find((p) => p.model === 'avatar');
 const work = projects.filter((p) => p !== about);
-const entries = [...work, about].filter(Boolean);
+const entries = [about, ...work].filter(Boolean);
 let current = -1;
 
 /* ── identity + tabs ────────────────────────────────────── */
@@ -62,7 +61,6 @@ let current = -1;
   entries.forEach((p, i) => {
     const b = h('button');
     b.setAttribute('role', 'tab');
-    if (p !== about) b.append(h('span', pad(i + 1), 'n'));
     const label = SHORT[p.name] || p.name;
     b.append(h('span', label, 'long'), h('span', TINY[p.name] || label, 'tiny'));
     b.setAttribute('aria-label', p.name);
@@ -75,7 +73,7 @@ let current = -1;
 
 /* ── text quarter ───────────────────────────────────────── */
 function renderText(p) {
-  const kids = [h('h2', p.name), h('p', p.blurb, 'blurb')];
+  const kids = [h('h2', p.title || p.name), h('p', p.blurb, 'blurb')];
 
   // one line of facts: date · role · status · repo
   const facts = h('p', null, 'facts');
@@ -114,9 +112,13 @@ function renderText(p) {
 
   if (p.portrait) {
     const fig = h('figure', null, 'portrait');
-    const img = h('img');
-    img.src = asset(p.portrait.src); img.alt = p.portrait.alt || ''; img.decoding = 'async';
-    fig.append(img);
+    for (const ph of [].concat(p.portrait)) {        // one photo or several, side by side
+      const img = h('img');
+      img.src = asset(ph.src); img.alt = ph.alt || ''; img.decoding = 'async';
+      // on phones each photo's share of the row follows its shape, so both end up the same height
+      img.addEventListener('load', () => { img.style.flexGrow = img.naturalWidth / img.naturalHeight; });
+      fig.append(img);
+    }
     kids.push(fig);
   }
 
@@ -174,7 +176,7 @@ function layout(grid) {
   if (!tiles.length) return;
   const W = grid.clientWidth;
   // phones: aim for roughly one screen of photos instead of one long column
-  const H = narrow.matches ? W * 1.45 : grid.clientHeight;
+  const H = narrow.matches ? W * 1.05 : grid.clientHeight;
   if (!W || !H) return;
   const ar = tiles.map((t) => +t.dataset.ar || 4 / 3);
   const wide = tiles.map((t, i) => (t.dataset.wide ? i : -1)).filter((i) => i >= 0);
@@ -309,7 +311,15 @@ try {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-  const env = new THREE.CanvasTexture(makeEnvCanvas());
+  // neutral grey studio for reflections, so metal parts pick up no colour
+  const envCanvas = document.createElement('canvas');
+  envCanvas.width = 512; envCanvas.height = 256;
+  const ec = envCanvas.getContext('2d');
+  const grad = ec.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.46, '#e4e4e4');
+  grad.addColorStop(0.5, '#3a3a3a'); grad.addColorStop(0.56, '#f4f4f4'); grad.addColorStop(1, '#cfcfcf');
+  ec.fillStyle = grad; ec.fillRect(0, 0, 512, 256);
+  const env = new THREE.CanvasTexture(envCanvas);
   env.mapping = THREE.EquirectangularReflectionMapping; env.colorSpace = THREE.SRGBColorSpace;
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(env).texture;
@@ -319,14 +329,16 @@ try {
   scene.add(sun);
 
   M = createMaterials();
-  M.edge.opacity = 0.35;
+  // the name's dot is the only colour on this page, so the models are drawn in greys
+  M.blue.color.set(0xb9bec6); M.blue.metalness = 0.6;
+  M.glass.color.set(0xc9ced6);
+  M.chrome.color.set(0xe6e8eb); M.steel.color.set(0xc4c8cf);
+  M.edge.color.set(0x3a3f47); M.edge.opacity = 0.3;
 
   controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  
   controls.enablePan = false; controls.minDistance = 2.2; controls.maxDistance = 9;
-  controls.autoRotate = !reduceMotion; controls.autoRotateSpeed = 1.4;
-  controls.addEventListener('start', () => { clearTimeout(idle); controls.autoRotate = false; });
-  controls.addEventListener('end', () => { idle = setTimeout(() => { controls.autoRotate = !reduceMotion; }, 4000); });
+  controls.enableDamping = false;          // no motion of its own: it moves only while dragged
 
   new ResizeObserver(fit).observe(stage);
   renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
@@ -398,12 +410,10 @@ async function showModel(p, vi = 0) {
 /* ── About: skills as bubbles in the model's place ─────── */
 function renderSkills(p) {
   const kids = [h('h3', 'Skills', 'label')];
-  for (const [label, chips] of p.toolGroups || []) {
-    const group = h('div', null, 'group');
-    const ul = h('ul', null, 'bubbles');
-    ul.append(h('li', label, 'k'), ...chips.map((c) => h('li', c)));
-    group.append(ul);
-    kids.push(group);
+  for (const [label, items] of p.toolGroups || []) {
+    const row = h('p', null, 'skill');
+    row.append(h('span', label, 'k'), document.createTextNode(items.join(', ')));
+    kids.push(row);
   }
   $('#skills').replaceChildren(...kids);
 }
@@ -412,7 +422,6 @@ function renderSkills(p) {
 function show(i, push = true) {
   i = (i + entries.length) % entries.length;
   if (i === current) return;
-  const dir = current < 0 ? 0 : Math.sign(i - current);
   current = i;
   const p = entries[i];
   document.querySelectorAll('#tabs button').forEach((b, j) => {
@@ -432,11 +441,6 @@ function show(i, push = true) {
   } else {
     renderVariants(p, 0);
     ready = showModel(p, 0);
-  }
-  if (dir && !reduceMotion) {
-    for (const el of [$('#text'), $('#side')]) {
-      el.animate([{ opacity: 0, transform: `translateY(${dir * 10}px)` }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.25,1)' });
-    }
   }
   if (push) history.replaceState(null, '', `#${slug(p.name)}`);
   return ready;
@@ -514,7 +518,7 @@ function applyTheme(save = true) {
   themeBtn.setAttribute('aria-pressed', String(dark));
   themeBtn.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
   document.querySelector('meta[name="theme-color"]').content = dark ? '#0b0d12' : '#fafafa';
-  if (M) M.edge.color.set(dark ? 0x9cc4ff : 0x0b2a6b);
+  if (M) M.edge.color.set(dark ? 0xaab0ba : 0x3a3f47);
   // only remember a theme the visitor picked themselves
   if (save) { try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch { /* private mode */ } }
 }
@@ -535,6 +539,5 @@ themeBtn.addEventListener('click', () => {
   root.setProperty('--tx', `${x}px`);
   root.setProperty('--ty', `${y}px`);
   root.setProperty('--tr', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
-  if (!document.startViewTransition || reduceMotion) { applyTheme(); return; }
-  document.startViewTransition(() => { applyTheme(); if (renderer) renderer.render(scene, camera); });
+  applyTheme();
 });

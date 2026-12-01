@@ -39,10 +39,14 @@ export const contact = [
 
 const about = {
   name: 'About Me',
+  title: 'Hi, I’m Joseph Won,',     // heading on the About page (the tab still says About)
   model: 'avatar',
   sway: true,              // rock side to side so the face always shows
-  blurb: 'A mechanical engineering student passionate about aerospace and automotives :) Also, click on the dot next to my name for a cool easter egg :)',
-  portrait: { src: 'assets/wind-tunnel/setup.jpg', alt: 'Joseph setting up a wind tunnel test in the dark' },   // home page only: fills the space under the About text
+  blurb: 'a mechanical engineering student passionate about aerospace and automotives :) Outside of school, I enjoy hiking, exploring new music (open to recommendations) and gaming.',
+  portrait: [              // home page: shown side by side under the About text
+    { src: 'assets/about/headshot.jpg', alt: 'Joseph Won' },
+    { src: 'assets/wind-tunnel/setup.jpg', alt: 'Joseph setting up a wind tunnel test in the dark' },
+  ],
   rows: [
     ['based in', 'Vancouver, Canada'],
     ['studying', 'BASc Mechanical Engineering, Honours Co-op — University of Waterloo (2026 – 2031)'],
@@ -66,7 +70,7 @@ const about = {
         text: 'Designed a Bluetooth Low Energy bag tracker that uses trilateration, with a working ESP32 prototype.',
         photos: [
           { src: 'assets/about/presenting.jpg', thumb: 'assets/about/presenting-thumb.jpg', alt: 'Presenting a prototype to judges at the innovation challenge',
-            caption: 'Presenting at the Brock Solutions Airport Innovation Challenge.' },
+            caption: 'Presenting at the challenge' },
         ],
       },
       {
@@ -100,14 +104,17 @@ const about = {
         text: 'Led a 30-cadet platoon through expedition training.',
         photos: [
           { src: 'assets/about/expedition.jpg', thumb: 'assets/about/expedition-thumb.jpg', alt: 'Expedition staff and cadets by a lake with a CTC Vernon canoe',
-            caption: 'Expedition course staff and cadets, CTC Vernon.' },
+            caption: 'Expedition staff and cadets' },
           { src: 'assets/about/vernon-ctc.jpg', thumb: 'assets/about/vernon-ctc-thumb.jpg', alt: 'Cadets and staff of the Vernon Cadet Training Centre on the parade square',
-            caption: 'Vernon Cadet Training Centre, summer 2025.' },
+            caption: 'CTC Vernon, summer 2025' },
         ],
       },
     ]],
   ],
-  gallery: null,
+  gallery: [
+    { src: 'assets/about/headshot.jpg', thumb: 'assets/about/headshot-thumb.jpg', alt: 'Joseph Won', caption: 'Joseph Won' },
+    { src: 'assets/wind-tunnel/setup.jpg', thumb: 'assets/wind-tunnel/setup-thumb.jpg', alt: 'Joseph setting up a wind tunnel test in the dark', caption: 'Test setup' },
+  ],
 };
 
 const windTunnel = {
@@ -131,21 +138,21 @@ const windTunnel = {
   tools: ['Ansys CFD', 'Autodesk Fusion', 'Python', 'ESP32', 'Arduino IDE'],
   gallery: [
     { type: 'video', src: 'assets/wind-tunnel/smoke-test.mp4', thumb: 'assets/wind-tunnel/smoke-test-thumb.jpg', alt: 'Smoke test over a model car', wide: true,
-      caption: 'Smoke test over a model car.' },
+      caption: 'Smoke test' },
     { src: 'assets/wind-tunnel/smoke.jpg', thumb: 'assets/wind-tunnel/smoke-thumb.jpg', alt: 'Smoke flowing over a model car in the lit test section',
-      caption: 'Smoke flowing over a model car in the test section.' },
+      caption: 'Smoke over a model car' },
     { src: 'assets/wind-tunnel/tunnel.jpg', thumb: 'assets/wind-tunnel/tunnel-thumb.jpg', alt: 'The assembled wind tunnel on a bench',
-      caption: 'The assembled tunnel: honeycomb inlet, contraction cone, lit test section and fan outlet.' },
+      caption: 'Assembled tunnel' },
     { src: 'assets/wind-tunnel/test.jpg', thumb: 'assets/wind-tunnel/test-thumb.jpg', alt: 'A model car in the lit test section',
-      caption: 'A model car in the test section during a run.' },
+      caption: 'Model car test' },
     { src: 'assets/wind-tunnel/setup.jpg', thumb: 'assets/wind-tunnel/setup-thumb.jpg', alt: 'Setting up a test in the dark',
-      caption: 'Setting up for a test.' },
+      caption: 'Test setup' },
     { src: 'assets/wind-tunnel/assembly.jpg', thumb: 'assets/wind-tunnel/assembly-thumb.jpg', alt: 'The assembled tunnel with its lit test section in the MME shop',
-      caption: 'Assembling the tunnel in the MME shop.' },
+      caption: 'Assembly' },
     { type: 'video', src: 'assets/wind-tunnel/laser-cutting.mp4', thumb: 'assets/wind-tunnel/laser-cutting-thumb.jpg', alt: 'Laser cutting tunnel parts',
-      caption: 'Laser cutting parts for the tunnel.' },
+      caption: 'Laser cutting' },
     { type: 'video', src: 'assets/wind-tunnel/test-video.mp4', thumb: 'assets/wind-tunnel/test-video-thumb.jpg', alt: 'Wind tunnel test video',
-      caption: 'Wind tunnel test video.' },
+      caption: 'Test run' },
   ],
 };
 
@@ -170,9 +177,9 @@ const modularTunnel = {
   tools: ['Ansys FEA', 'CNC Machining'],
   gallery: [
     { src: 'assets/modular-tunnel/assembly.jpg', thumb: 'assets/modular-tunnel/assembly-thumb.jpg', alt: 'Labelled CAD assembly of the closed-return tunnel on its carts', fit: 'contain',
-      caption: 'Blower fan and motor, 3D-printed adapter, honeycomb screens, and a polycarbonate main chamber with wood and metal reinforcement, on wood carts.' },
+      caption: 'Labelled assembly' },
     { src: 'assets/modular-tunnel/sections.jpg', thumb: 'assets/modular-tunnel/sections-thumb.jpg', alt: 'The tunnel split into three carted sections and bolt-on diffusers', fit: 'contain',
-      caption: 'Three carted sections that fit inside the E7 elevators; the diffusers bolt on for quick disassembly.' },
+      caption: 'Carted sections' },
   ],
 };
 
@@ -196,19 +203,19 @@ const spaceMouse = {
   tools: ['Autodesk Fusion', 'GD&T', 'PCB design', 'ESP32-S3', '3D printing', 'CNC', 'Resin printing'],
   gallery: [
     { src: 'assets/space-mouse/render.jpg', thumb: 'assets/space-mouse/render-thumb.jpg', alt: 'CAD render of the space mouse: knob on a translucent base',
-      caption: 'CAD render of the full assembly.' },
+      caption: 'Assembly render' },
     { src: 'assets/space-mouse/section.jpg', thumb: 'assets/space-mouse/section-thumb.jpg', alt: 'Section view through the space mouse',
-      caption: 'Section view through the knob, shaft, sensor PCB and base.' },
+      caption: 'Section view' },
     { src: 'assets/space-mouse/pcb-front.png', thumb: 'assets/space-mouse/pcb-front-thumb.png', fit: 'contain', alt: 'Rendered front of the sensor PCB',
-      caption: 'Sensor PCB, front: three magnetic sensors, eight side LEDs and four buttons.' },
+      caption: 'Sensor PCB, front' },
     { src: 'assets/space-mouse/pcb-back.png', thumb: 'assets/space-mouse/pcb-back-thumb.png', fit: 'contain', alt: 'Rendered back of the sensor PCB',
-      caption: 'Sensor PCB, back: connector headers and the team’s names.' },
+      caption: 'Sensor PCB, back' },
     { src: 'assets/space-mouse/pcb.jpg', thumb: 'assets/space-mouse/pcb-thumb.jpg', alt: 'PCB layout of the sensor board',
-      caption: 'PCB layout for the sensor board.' },
+      caption: 'PCB layout' },
     { src: 'assets/space-mouse/pcb-bare.jpg', thumb: 'assets/space-mouse/pcb-bare-thumb.jpg', alt: 'The bare sensor PCB held in helping hands before soldering',
-      caption: 'Soldering process: the bare sensor PCB, ready for components.' },
+      caption: 'Bare PCB' },
     { src: 'assets/space-mouse/soldering.jpg', thumb: 'assets/space-mouse/soldering-thumb.jpg', alt: 'Hand-soldering components onto the sensor PCB',
-      caption: 'Soldering process: hand-soldering components onto the sensor PCB.' },
+      caption: 'Soldering the PCB' },
   ],
 };
 
@@ -231,18 +238,18 @@ const rocketry = {
   tools: ['Python', 'OpenRocket', 'Lathe', 'Mill'],
   gallery: [
     { src: 'assets/rocketry/trade-study.jpg', thumb: 'assets/rocketry/trade-study-thumb.jpg', fit: 'contain', alt: 'Plots of C-star efficiency and thrust versus time from the trade-study code',
-      caption: 'Trade-study code output: C* efficiency and thrust over an ~11.5 s simulated burn.' },
+      caption: 'Trade study output' },
     { src: 'assets/rocketry/test-stand.jpg', thumb: 'assets/rocketry/test-stand-thumb.jpg', alt: 'Run tank and engine plumbed on the static-fire test stand',
-      caption: 'Run tank and engine plumbed on the static-fire test stand.' },
+      caption: 'Static-fire test stand' },
     { src: 'assets/rocketry/static-fire-site.jpg', thumb: 'assets/rocketry/static-fire-site-thumb.jpg', alt: 'The team setting up at the static-fire test site',
-      caption: 'Static-fire day: the team setting up at the test site.' },
+      caption: 'Static-fire day' },
     { src: 'assets/rocketry/mill.jpg', thumb: 'assets/rocketry/mill-thumb.jpg', alt: 'Drilling an aluminium block on a mill in the student machine shop',
-      caption: 'Drilling an aluminium block on the mill in the Engineering Student Shop.' },
+      caption: 'Drilling on the mill' },
     { src: 'assets/rocketry/soft-jaws.jpg', thumb: 'assets/rocketry/soft-jaws-thumb.jpg', alt: 'Custom aluminium soft jaws mounted in a bench vise',
-      caption: 'Custom aluminium soft jaws, designed and machined for vise workholding.' },
+      caption: 'Custom soft jaws' },
     { src: 'assets/rocketry/soft-jaw-drawing.jpg', thumb: 'assets/rocketry/soft-jaw-drawing-thumb.jpg', pdf: 'assets/rocketry/soft-jaw-drawing.pdf', fit: 'contain',
-      alt: 'Engineering drawing of the soft jaw', caption: 'Soft jaw drawing: 6061 aluminium, machined on the mill.' },
+      alt: 'Engineering drawing of the soft jaw', caption: 'Soft jaw drawing' },
   ],
 };
 
-export const projects = [about, windTunnel, modularTunnel, spaceMouse, rocketry];
+export const projects = [about, windTunnel, spaceMouse, rocketry, modularTunnel];

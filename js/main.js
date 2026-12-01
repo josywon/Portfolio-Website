@@ -149,7 +149,7 @@ const GALLERY_SLOTS = 0;      // set above 0 to pad short galleries with empty p
 
 function fillDetail(i) {
   const p = projects[i];
-  el.dTitle.textContent = p.name;
+  el.dTitle.textContent = p.title || p.name;
   el.dBlurb.textContent = p.blurb;
 
   const rows = p.rows || [['date', p.date], ['role', p.role], ['status', p.status]];
